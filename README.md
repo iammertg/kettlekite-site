@@ -1,6 +1,6 @@
 # kettlekite.com
 
-Studio page for Kettlekite, the studio name of independent developer Mert Can Gözükara.
+Studio page for Kettlekite, an independent game studio in Leipzig.
 Served by GitHub Pages from `main` (domain in `CNAME`). DNS and the support@ forwarder live at Namecheap.
 
 Each game has its own site and repo on its own subdomain:
