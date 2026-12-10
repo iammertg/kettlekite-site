@@ -165,6 +165,8 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
 
 /* showcase: the phone game, its pieces floating out of the screen */
 .vanity .stage { background: radial-gradient(70% 85% at 70% 48%, #6f3549 0%, #3e2030 48%, #1b1016 100%); }
+/* Vanity 2.0's film is a full-screen capture with its level bar at the very top, where the frame's island would sit: the frame draws none here */
+.vanity .phone::before { display: none; }
 .sundae .stage { background: radial-gradient(70% 85% at 30% 48%, #2b6a5f 0%, #15342f 50%, #0b1716 100%); }
 .crab .stage { background: radial-gradient(70% 85% at 70% 48%, #1f5d70 0%, #123647 48%, #081620 100%); }
 .scene { position: absolute; inset: 0; }
