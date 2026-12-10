@@ -1,5 +1,5 @@
 // kettlekite.com: the night city under the sky. Blocks in three depths, their lit windows and rooftop
-// clutter, and the five games playing on billboards that stand on the rooftops.
+// clutter, and the six games playing on billboards that stand on the rooftops.
 (() => {
   const city = document.querySelector(".city");
   if (!city) return;
@@ -7,7 +7,7 @@
   const back = city.querySelector("svg.back");
   const front = city.querySelector("svg.front");
   const boards = Object.fromEntries([...city.querySelectorAll(".board")].map((a) => [a.dataset.game, a]));
-  const hue = { streetball: "#f2985a", lavaspin: "#ff5a2a", vanity: "#f2a0be", sundae: "#7fe0c8", crab: "#ff8a5c" };
+  const hue = { streetball: "#f2985a", lavaspin: "#ff5a2a", vanity: "#f2a0be", sundae: "#7fe0c8", crab: "#ff8a5c", tray: "#ffc23d" };
   const el = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -93,33 +93,43 @@
     // The billboards, each on its own roof: a cabinet on steel legs and braces, a catwalk with a
     // rail, lamps on arms that throw soft light down the face, and the game's name lit on the
     // building below. Wide screens stand them in one row; a phone or a tablet held upright stands
-    // the three phone games on a back row and the two films on a nearer one, so each is big
+    // the four phone games on a back row and the two films on a nearer one, so each is big
     // enough to see what is playing. Their size follows the city's height as well as its width,
     // so a short window never pushes them up into the name.
     const tiers = W < 1.7 * H;
     const legs = (tiers ? 14 : 26) * u;
-    const sign = Math.max(12, Math.min(16, W * 0.0105));
+    let sign = Math.max(12, Math.min(16, W * 0.0105));
     let plan;
     if (tiers) {
-      const tallH = Math.min(W * 0.39, H * 0.31), tallW = tallH / 2.05;
+      // The four phone games share the back row with the kettle's roof at its right end. Each gets an
+      // equal slot between the 16 px gutter and the kettle, and the board and its lit name are sized
+      // to fit that slot, so no name runs into the next one or off the screen on a narrow phone.
+      const kettle = document.querySelector(".kettle");
+      const kx = kettle ? kettle.getBoundingClientRect().left - city.getBoundingClientRect().left : W * 0.85;
+      const left = 16, slot = (Math.min(W - 16, kx - 6) - left) / 4;
+      const at = (i) => (left + slot * (i + 0.5)) / W;
+      sign = Math.max(10, Math.min(sign, (slot - 4) / 5.7)); // the longest name, "Sundae Jam", is 5.6 em
+      const tallH = Math.min(W * 0.34, H * 0.28, (slot - 8) * 2.05), tallW = tallH / 2.05;
       const wideW = Math.min(W * 0.42, H * 0.355), wideH = (wideW * 9) / 16;
       const back = H * 0.07 + tallH + legs;
       const near = back + sign * 2.4 + 24 * u + wideH + legs;
       plan = [
-        ["vanity", 0.17, back, tallW, tallH],
-        ["sundae", 0.43, back + 5 * u, tallW, tallH],
-        ["crab", 0.69, back - 3 * u, tallW, tallH],
+        ["vanity", at(0), back, tallW, tallH],
+        ["sundae", at(1), back + 5 * u, tallW, tallH],
+        ["crab", at(2), back - 3 * u, tallW, tallH],
+        ["tray", at(3), back + 2 * u, tallW, tallH],
         ["streetball", 0.27, near, wideW, wideH],
         ["lavaspin", 0.73, near + 9 * u, wideW * 0.96, wideH * 0.96],
       ];
     } else {
       const k = Math.min(W, H * 3.48) / 1440, wideW = 288 * k, tallW = 94 * k;
       plan = [
-        ["streetball", 0.16, H * 0.58, wideW, (wideW * 9) / 16],
-        ["crab", 0.32, H * 0.54, tallW, tallW * 2.05],
-        ["vanity", 0.43, H * 0.52, tallW, tallW * 2.05],
-        ["lavaspin", 0.605, H * 0.66, wideW * 0.92, (wideW * 0.92 * 9) / 16],
-        ["sundae", 0.78, H * 0.56, tallW, tallW * 2.05],
+        ["streetball", 0.14, H * 0.58, wideW, (wideW * 9) / 16],
+        ["crab", 0.29, H * 0.54, tallW, tallW * 2.05],
+        ["vanity", 0.39, H * 0.52, tallW, tallW * 2.05],
+        ["lavaspin", 0.555, H * 0.66, wideW * 0.92, (wideW * 0.92 * 9) / 16],
+        ["sundae", 0.715, H * 0.56, tallW, tallW * 2.05],
+        ["tray", 0.815, H * 0.53, tallW, tallW * 2.05],
       ];
     }
     function billboard(game, at, roofY, w, h) {

@@ -169,6 +169,7 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
 .vanity .phone::before { display: none; }
 .sundae .stage { background: radial-gradient(70% 85% at 30% 48%, #2b6a5f 0%, #15342f 50%, #0b1716 100%); }
 .crab .stage { background: radial-gradient(70% 85% at 70% 48%, #1f5d70 0%, #123647 48%, #081620 100%); }
+.tray .stage { background: radial-gradient(70% 85% at 30% 48%, #8a3a26 0%, #4a1f16 50%, #1c0c09 100%); }
 .scene { position: absolute; inset: 0; }
 .float {
   position: absolute; left: var(--x); top: var(--y); width: var(--w); height: auto;
@@ -177,11 +178,11 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   will-change: transform;
 }
 .device { position: absolute; top: 50%; left: 69%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * 5deg)); }
-.sundae .device { left: 25%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * -5deg)); }
+.sundae .device, .tray .device { left: 25%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * -5deg)); }
 .device .phone { width: clamp(220px, 19vw, 320px); }
 .showcase .copy { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; }
 .showcase .side { max-width: 29rem; pointer-events: auto; transform: translateY(calc((1 - var(--p, 0)) * 6vh)); }
-.sundae .side { margin-left: auto; }
+.sundae .side, .tray .side { margin-left: auto; }
 .showcase .title { font-size: clamp(3.6rem, 8.2vw, 9rem); margin-bottom: clamp(1.2rem, 3vh, 2rem); }
 
 /* ——— Studio and contact ——— */
@@ -239,7 +240,7 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   .wordmark { font-size: 15vw; }
   /* the handset's top clears the bar: its centre sits at least half its height (2.18 × its width) below it */
   .device { top: max(26%, calc(4.25rem + min(42.5vw, 191.6px))); left: 50%; }
-  .sundae .device { left: 50%; }
+  .sundae .device, .tray .device { left: 50%; }
   .device .phone { width: min(39vw, 176px); padding: 7px; border-radius: 34px; }
   .device .phone video { border-radius: 27px; }
   .device .phone::before { top: 13px; height: 14px; }
@@ -249,7 +250,8 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   .showcase .copy { align-items: flex-end; padding-bottom: 2.4rem; background: linear-gradient(0deg, rgba(10, 6, 10, 0.9) 0%, rgba(10, 6, 10, 0.55) 30%, transparent 52%); }
   .sundae .copy { background: linear-gradient(0deg, rgba(5, 14, 13, 0.9) 0%, rgba(5, 14, 13, 0.55) 30%, transparent 52%); }
   .crab .copy { background: linear-gradient(0deg, rgba(4, 12, 18, 0.9) 0%, rgba(4, 12, 18, 0.55) 30%, transparent 52%); }
-  .sundae .side { margin-left: 0; }
+  .tray .copy { background: linear-gradient(0deg, rgba(20, 8, 5, 0.9) 0%, rgba(20, 8, 5, 0.55) 30%, transparent 52%); }
+  .sundae .side, .tray .side { margin-left: 0; }
   .showcase .title { font-size: clamp(3rem, 13vw, 4.6rem); }
   .studio { grid-template-columns: 1fr; }
 }
