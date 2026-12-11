@@ -308,11 +308,42 @@
   }
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
 
+  const index = document.querySelector(".index");
+  const foot = document.querySelector(".foot");
+  let laidWidth = innerWidth;
   function layout() {
     vh = innerHeight;
+    laidWidth = innerWidth;
+    // a list that runs past the smallest screen also stops at its end (home.css)
+    const list = index && index.querySelector(".games");
+    if (list) index.classList.toggle("tall", list.offsetTop + list.offsetHeight + 20 > document.documentElement.clientHeight);
+    // on a phone "Say hello" and the footer fill the last screen between them (home.css)
+    if (foot) document.documentElement.style.setProperty("--foot", `${foot.offsetHeight}px`);
     layoutWall();
     layoutTail();
     frame();
+  }
+
+  // A link to a place on this page glides there with snapping off, then snapping comes back once the page
+  // is still. With snapping on, Safari stopped the glide at the first chapter it reached: "Contact" from
+  // the top landed on Streetball.
+  const root = document.documentElement;
+  let glideEnd = 0;
+  const settle = () => {
+    clearTimeout(glideEnd);
+    glideEnd = setTimeout(() => { removeEventListener("scroll", settle); root.style.scrollSnapType = ""; }, 160);
+  };
+  for (const a of document.querySelectorAll('a[href^="#"]')) {
+    a.addEventListener("click", (e) => {
+      const target = a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+      root.style.scrollSnapType = "none";
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      addEventListener("scroll", settle, { passive: true });
+      settle();
+    });
   }
 
   // showcase scenes lean away from the pointer
@@ -364,7 +395,13 @@
 
   addEventListener("scroll", request, { passive: true });
   let resizeTimer = 0;
-  addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); });
+  // a phone's toolbar coming or going changes only the height: the sections keep theirs, so nothing is laid out again
+  addEventListener("resize", () => {
+    vh = innerHeight;
+    if (innerWidth === laidWidth) { request(); return; }
+    laidWidth = innerWidth;
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150);
+  });
   // sections change height when fonts and media settle; the tail follows
   new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); }).observe(document.body);
 
