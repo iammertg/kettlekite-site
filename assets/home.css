@@ -173,7 +173,7 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
 .sundae .stage { background: radial-gradient(70% 85% at 30% 48%, #2b6a5f 0%, #15342f 50%, #0b1716 100%); }
 .crab .stage { background: radial-gradient(70% 85% at 70% 48%, #1f5d70 0%, #123647 48%, #081620 100%); }
 .tray .stage { background: radial-gradient(70% 85% at 30% 48%, #8a3a26 0%, #4a1f16 50%, #1c0c09 100%); }
-.scene { position: absolute; inset: 0; }
+.view, .scene { position: absolute; inset: 0; }
 .float {
   position: absolute; left: var(--x); top: var(--y); width: var(--w); height: auto;
   transform: translate3d(calc(var(--mx, 0) * var(--d) * -22px), calc(((1 - var(--p, 0)) * 30vh - var(--leave, 0) * 18vh) * var(--d)), 0) rotate(calc(var(--r) + (1 - var(--p, 0)) * var(--d) * -16deg));
@@ -236,21 +236,48 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   .lavaspin .copy { grid-template-columns: 1fr; }
   .lavaspin .title { order: 0; text-align: left; }
   .film .title { font-size: clamp(3.6rem, 17vw, 6rem); }
-  /* the handset's top clears the bar: its centre sits at least half its height (2.18 × its width) below it */
-  .device { top: max(26%, calc(4.25rem + min(42.5vw, 191.6px))); left: 50%; }
+  /* on a phone the words cover the lower two thirds of the film: the night rises with them, and the top
+     third keeps the game in full */
+  .film .shade {
+    background:
+      linear-gradient(0deg, rgba(9, 10, 22, 0.94) 0%, rgba(9, 10, 22, 0.8) 30%, rgba(9, 10, 22, 0.6) 47%, rgba(9, 10, 22, 0.26) 61%, rgba(9, 10, 22, 0.04) 74%),
+      linear-gradient(180deg, rgba(9, 10, 22, 0.55) 0%, transparent 22%);
+  }
+  .lavaspin .shade {
+    background:
+      linear-gradient(0deg, rgba(14, 6, 4, 0.94) 0%, rgba(14, 6, 4, 0.8) 30%, rgba(14, 6, 4, 0.6) 47%, rgba(14, 6, 4, 0.26) 61%, rgba(14, 6, 4, 0.04) 74%),
+      linear-gradient(180deg, rgba(14, 6, 4, 0.5) 0%, transparent 22%);
+  }
+  /* A phone stacks the chapter: the words sit above the toolbar, and the handset with its pieces fills the
+     room between them and the bar. The handset is as tall as that room allows, and the pieces stand on
+     both sides of it, all of them in view: none under the bar, none behind the words. */
+  .showcase .stage {
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(0.75rem, 2.4svh, 1.4rem); --under: 1.6rem;
+    padding-top: 4.1rem; padding-bottom: calc(var(--under) + var(--apron) + var(--dock));
+  }
+  .view { position: relative; inset: auto; container-type: size; }
+  .device { left: 50%; --pw: min(44cqw, calc(96cqh / 2.177)); }
   .sundae .device, .tray .device { left: 50%; }
-  .device .phone { width: min(39vw, 176px); padding: 7px; border-radius: 34px; }
-  .device .phone video { border-radius: 27px; }
-  .device .phone::before { top: 13px; height: 14px; }
-  .showcase .side .where { font-size: 0.95rem; }
-  /* the pieces gather round the handset, clear of the words below it */
-  .float { top: calc(var(--y) * 0.56); width: calc(var(--w) * 1.7); opacity: 0.85; }
-  .showcase .copy { align-items: flex-end; padding-bottom: calc(2.4rem + var(--apron) + var(--dock)); background: linear-gradient(0deg, rgba(10, 6, 10, 0.9) 0%, rgba(10, 6, 10, 0.55) 30%, transparent 52%); }
-  .sundae .copy { background: linear-gradient(0deg, rgba(5, 14, 13, 0.9) 0%, rgba(5, 14, 13, 0.55) 30%, transparent 52%); }
-  .crab .copy { background: linear-gradient(0deg, rgba(4, 12, 18, 0.9) 0%, rgba(4, 12, 18, 0.55) 30%, transparent 52%); }
-  .tray .copy { background: linear-gradient(0deg, rgba(20, 8, 5, 0.9) 0%, rgba(20, 8, 5, 0.55) 30%, transparent 52%); }
+  .device .phone { width: var(--pw); padding: calc(var(--pw) * 0.042); border-radius: calc(var(--pw) * 0.21); }
+  .device .phone video { border-radius: calc(var(--pw) * 0.17); }
+  .device .phone::before { top: calc(var(--pw) * 0.085); height: calc(var(--pw) * 0.085); }
+  /* a piece is placed by its centre, so a narrower screen draws it in from the edge as it shrinks */
+  .float { --u: min(1cqh, 0.88cqw); left: var(--sx); top: var(--sy); width: calc(var(--sw) * var(--u)); margin-left: calc(var(--sw) * var(--u) * -0.5); }
+  /* the words keep a soft veil of their game's colour under them, for the pieces passing behind as the
+     chapter comes in */
+  .showcase .copy { position: relative; inset: auto; z-index: 1; display: block; padding-bottom: 0; --veil: 20, 9, 16; }
+  .showcase .copy::before {
+    content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -2.75rem; bottom: calc(0px - var(--under) - var(--apron) - var(--dock)); pointer-events: none;
+    background: linear-gradient(180deg, rgba(var(--veil), 0) 0%, rgba(var(--veil), 0.5) 2.75rem, rgba(var(--veil), 0.66) 100%);
+  }
+  .sundae .copy { --veil: 6, 20, 18; }
+  .crab .copy { --veil: 5, 16, 24; }
+  .tray .copy { --veil: 24, 10, 7; }
   .sundae .side, .tray .side { margin-left: 0; }
-  .showcase .title { font-size: clamp(3rem, 13vw, 4.6rem); }
+  .showcase .title { font-size: clamp(2.6rem, 11.6vw, 4.2rem); margin-bottom: clamp(0.7rem, 1.8svh, 1.1rem); }
+  .showcase .side .what { font-size: clamp(1rem, 4.2vw, 1.08rem); line-height: 1.45; margin-bottom: 0.6rem; }
+  .showcase .side .where { font-size: clamp(0.86rem, 3.6vw, 0.93rem); line-height: 1.5; }
+  .showcase .actions { margin-top: clamp(1rem, 2.6svh, 1.4rem); }
   .studio { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
@@ -274,12 +301,15 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   .lede { margin-top: 1.5rem; }
   .hero-copy .actions { margin-top: 1.5rem; }
 }
-/* short phones: a smaller handset, so it clears the game's name below it */
-@media (max-width: 860px) and (max-height: 740px) {
-  .device { top: max(26%, calc(4.25rem + min(32.7vw, 16.4svh))); }
-  .device .phone { width: min(30vw, 15svh); padding: 5px; border-radius: 24px; }
-  .device .phone video { border-radius: 19px; }
-  .device .phone::before { top: 9px; height: 10px; }
+/* Phones up to a 17 Pro: the handset takes the room the small print under a game's description would
+   take, when the game has its store badge to say where it is. A Pro Max has room for both (its handset is
+   as wide as the screen allows either way). */
+@media (max-width: 860px) and (max-height: 759px) {
+  .showcase .stage { --under: 1.2rem; padding-top: 3.9rem; }
+  .showcase .title { font-size: clamp(2.3rem, 10.4vw, 3rem); }
+  .showcase .side .what { font-size: clamp(0.98rem, 4.1vw, 1.06rem); line-height: 1.42; }
+  .showcase .side:has(.actions) .where { display: none; }
+  .showcase .side:has(.actions) .what { margin-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .strip { animation: none; }
