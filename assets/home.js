@@ -329,9 +329,16 @@
   // the top landed on Streetball.
   const root = document.documentElement;
   let glideEnd = 0;
+  let aim = null; // where a page turn is gliding to
   const settle = () => {
     clearTimeout(glideEnd);
-    glideEnd = setTimeout(() => { removeEventListener("scroll", settle); root.style.scrollSnapType = ""; }, 160);
+    glideEnd = setTimeout(() => { removeEventListener("scroll", settle); root.style.scrollSnapType = ""; aim = null; rest(); }, 160);
+  };
+  const glide = (go) => {
+    root.style.scrollSnapType = "none";
+    go();
+    addEventListener("scroll", settle, { passive: true });
+    settle();
   };
   for (const a of document.querySelectorAll('a[href^="#"]')) {
     a.addEventListener("click", (e) => {
@@ -339,12 +346,101 @@
       if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       if (location.hash !== a.hash) history.pushState(null, "", a.hash);
-      root.style.scrollSnapType = "none";
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      addEventListener("scroll", settle, { passive: true });
-      settle();
+      glide(() => target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
     });
   }
+
+  // On a phone every page turn lands on a whole screen (Mert: "tekrar ayni yere geliyo ... asagi gonderiyorum
+  // tam gitmiyo"). Two things got in the way:
+  // - Safari snaps to the stop nearest to where a drag would coast, so a slow or short drag (under half a screen)
+  //   slid back to the screen it started on. A vertical drag past a nudge now glides to the next screen its way.
+  // - Each screen is a little taller than the phone (the apron, and the toolbar's play), and snapping lets the
+  //   page rest anywhere in that slack, so a nudge could stop 60-100px into a screen. Once the page rests there
+  //   it glides back to the top of that screen. A screen taller than the phone (long copy on a small one) still
+  //   reads freely.
+  // A swipe made while a turn is still gliding turns one more screen, so quick swipes count one screen each.
+  const touch = matchMedia("(hover: none) and (pointer: coarse)");
+  const zoomed = () => window.visualViewport && visualViewport.scale > 1.01;
+  const stopEls = [...document.querySelectorAll(".hero, .index, .chapter, .studio, .contact")];
+  const screenEl = document.querySelector(".chapter"); // exactly one screen tall (home.css)
+  const stops = () => {
+    const max = root.scrollHeight - innerHeight, ys = [];
+    const at = (y) => ys.push(Math.max(0, Math.min(max, Math.round(y + scrollY))));
+    for (const el of stopEls) at(el.getBoundingClientRect().top);
+    // on a short phone the games list ends in a stop of its own (home.css)
+    const list = index && index.classList.contains("tall") && index.querySelector(".games");
+    if (list) at(list.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(list).scrollMarginBottom) || 0) - innerHeight);
+    return ys.sort((a, b) => a - b);
+  };
+  // A page turn keeps snapping on: it ends on a stop with none in between, and with snapping off a swipe made
+  // during it flung the page freely past several screens. After a fast swipe Safari's own coasting can win over
+  // the turn and stop a screen short, so once the page is still it finishes the turn, but only from a stop on
+  // the way: a page that went further or back was moved by a touch that never reached the page, and stays.
+  let landTimer = 0;
+  let turnFrom = 0;
+  let retried = false;
+  const landed = () => {
+    clearTimeout(landTimer);
+    landTimer = setTimeout(() => {
+      if (fingers) return landed();
+      const y = scrollY;
+      const onTheWay = y >= Math.min(turnFrom, aim) - 2 && y <= Math.max(turnFrom, aim) + 2;
+      if (aim !== null && Math.abs(y - aim) > 2 && onTheWay && !retried) {
+        retried = true;
+        scrollTo({ top: aim, behavior: reduce ? "auto" : "smooth" });
+        return landed();
+      }
+      removeEventListener("scroll", landed);
+      aim = null;
+      rest();
+    }, 160);
+  };
+  const turn = (to, from) => {
+    aim = to;
+    turnFrom = from;
+    retried = false;
+    scrollTo({ top: to, behavior: reduce ? "auto" : "smooth" });
+    addEventListener("scroll", landed, { passive: true });
+    landed();
+  };
+  let fingers = 0;
+  let restTimer = 0;
+  function rest() {
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => {
+      if (fingers || aim !== null || !touch.matches || zoomed()) return;
+      const y = scrollY, ys = stops(), i = ys.findIndex((s) => s > y + 1);
+      if (i < 1) return; // past the last stop: the footer
+      const prev = ys[i - 1], gap = ys[i] - prev;
+      if (gap > (screenEl ? screenEl.offsetHeight : innerHeight) + 2) return; // a screen taller than the phone
+      // only where snapping lets the page rest; anywhere else a finger is holding it
+      if (y - prev < 2 || y - prev > gap - innerHeight + 2) return;
+      turn(prev, y);
+    }, 140);
+  }
+  addEventListener("scroll", () => { if (touch.matches && !fingers && aim === null) rest(); }, { passive: true });
+  // The drag is measured by how far the page moved under the finger: once Safari starts scrolling it stops
+  // updating the touch's own position.
+  let drag = null;
+  addEventListener("touchstart", (e) => {
+    fingers = e.touches.length;
+    clearTimeout(restTimer);
+    drag = touch.matches && fingers === 1 && !zoomed() ? { y: scrollY, from: aim ?? scrollY } : null;
+  }, { passive: true });
+  const release = (e) => {
+    fingers = e.touches.length;
+    const d = drag;
+    drag = null;
+    if (fingers) return;
+    const dy = d ? scrollY - d.y : 0;
+    if (Math.abs(dy) < 48) return rest();
+    const ys = stops();
+    const to = dy > 0 ? ys.find((y) => y > d.from + 24) : ys.reverse().find((y) => y < d.from - 24);
+    if (to === undefined) return rest();
+    turn(to, d.from);
+  };
+  addEventListener("touchend", release, { passive: true });
+  addEventListener("touchcancel", release, { passive: true });
 
   // showcase scenes lean away from the pointer
   for (const c of document.querySelectorAll(".showcase")) {
