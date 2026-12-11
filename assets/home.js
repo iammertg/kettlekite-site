@@ -1,12 +1,11 @@
-// kettlekite.com: the opening, the kite's string and tail, chapter motion, lazy videos and the index preview.
+// kettlekite.com: the opening, the wall of games, the kite's tail, chapter motion, lazy videos and the index preview.
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hover = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const svgNS = "http://www.w3.org/2000/svg";
-  const sky = document.querySelector(".sky");
-  const flyer = sky.querySelector(".flyer");
-  const kettle = sky.querySelector(".kettle");
-  const string = sky.querySelector(".string path");
+  const hero = document.querySelector(".hero");
+  const mark = hero.querySelector(".mark");
+  const lede = hero.querySelector(".lede");
   const bar = document.querySelector(".bar");
   const tail = document.querySelector(".tail");
   const ribbon = tail.querySelector(".ribbon");
@@ -14,52 +13,170 @@
   const chapters = [...document.querySelectorAll(".chapter")];
   let vh = innerHeight;
 
-  sky.querySelectorAll(".wordmark span").forEach((s, i) => s.style.setProperty("--i", i));
+  hero.querySelectorAll(".wordmark span").forEach((s, i) => s.style.setProperty("--i", i));
 
-  // a seeded random so the stars sit in the same places on every visit
-  const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  // An element's place on the page from its layout, ignoring transforms (the opening moves the kite).
+  function at(el) {
+    let x = 0, y = 0;
+    for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    return [x, y];
+  }
+  // the kite's lower tip, where the tail is tied (the tip sits at 146 of the mark's 150 units)
+  const tip = () => { const [x, y] = at(mark); return [x + mark.offsetWidth / 2, y + mark.offsetHeight * (146 / 150)]; };
 
-  function stars() {
-    const svg = sky.querySelector(".stars");
-    const w = svg.clientWidth, h = svg.clientHeight, rnd = seeded(11);
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.replaceChildren();
-    const count = Math.round((w * h) / 16000);
-    for (let i = 0; i < count; i++) {
-      const c = document.createElementNS(svgNS, "circle");
-      const y = rnd() ** 1.4 * h; // denser high up, thinning toward the glow
-      c.setAttribute("cx", (rnd() * w).toFixed(1));
-      c.setAttribute("cy", y.toFixed(1));
-      c.setAttribute("r", (0.5 + rnd() * rnd() * 1.4).toFixed(2));
-      c.setAttribute("opacity", (0.25 + rnd() * 0.6 * (1 - y / h)).toFixed(2));
-      if (rnd() < 0.45) {
-        c.classList.add("tw");
-        const t = 3 + rnd() * 4;
-        c.style.animationDuration = `${t.toFixed(2)}s`;
-        c.style.animationDelay = `${(-rnd() * t).toFixed(2)}s`;
+  // ——— The wall ———
+  // Each column is a round of six tiles, one per game, in one shared order that each column enters at a
+  // different place (index.html). Every round is stretched to the same height (a few percent at most) and
+  // the columns drift up together at one speed, so the wall moves as one sheet and the tiles keep their
+  // neighbours. Where each column starts is picked here, for the wall as it is laid out at this size, so
+  // that no tile ever sits beside a tile of its own game in the next column.
+  const wall = hero.querySelector(".wall");
+  const strips = [...wall.querySelectorAll(".strip")];
+  const SPEED = 12; // px a second
+  for (const strip of strips) strip.dataset.n = strip.children.length;
+
+  function layoutWall() {
+    const live = strips.filter((s) => s.offsetParent); // two columns are hidden on phones
+    if (!live.length) return;
+    const gap = parseFloat(getComputedStyle(live[0]).rowGap) || 0;
+    // one round's natural height per column, then the tallest is the height of every round
+    const rounds = live.map((strip) => {
+      const n = +strip.dataset.n;
+      for (const t of strip.children) t.style.height = "";
+      const h = [...strip.children].slice(0, n).map((t) => t.offsetHeight);
+      return { strip, n, h, total: h.reduce((x, y) => x + y, 0) + n * gap };
+    });
+    const cycle = Math.max(...rounds.map((r) => r.total));
+    for (const r of rounds) {
+      const k = (cycle - r.n * gap) / (r.total - r.n * gap);
+      r.h = r.h.map((h) => h * k);
+      [...r.strip.children].forEach((t, i) => { t.style.height = `${r.h[i % r.n].toFixed(2)}px`; });
+      // add whole rounds until there is enough to slide by one round and still fill the column
+      const strip = r.strip;
+      while (strip.children.length < r.n * 8 && (strip.children.length < r.n * 2 || strip.children[strip.children.length - r.n].offsetTop < wall.offsetHeight * 1.05)) {
+        for (let k2 = 0; k2 < r.n; k2++) {
+          const copy = strip.children[k2].cloneNode(true);
+          copy.querySelector("video")?.remove(); // one hidden video per clip, painted into every copy
+          strip.append(copy);
+        }
       }
-      svg.append(c);
+      // where each tile starts in the round, as seen across the wall (the column's own offset included)
+      const games = [...strip.children].slice(0, r.n).map((t) => t.getAttribute("href"));
+      let y = strip.parentElement.offsetTop;
+      r.tiles = r.h.map((h, i) => { const o = { g: games[i], y, h }; y += h + gap; return o; });
+    }
+    const w = live[0].offsetWidth;
+    const phase = pickPhases(rounds, cycle, w);
+    const dur = cycle / SPEED;
+    rounds.forEach((r, i) => {
+      r.strip.style.setProperty("--cycle", `${cycle.toFixed(2)}px`);
+      r.strip.style.setProperty("--dur", `${dur.toFixed(2)}s`);
+      r.strip.style.setProperty("--delay", `${(-phase[i] * dur).toFixed(2)}s`);
+    });
+    sizeClips();
+  }
+
+  // Tries starting points, the same ones in the same order on every visit, and keeps the best: a tile and
+  // its own game's tile in the next column must stay at least a third of a tile apart (a hard rule), the
+  // two columns further on should not line them up either, and tile edges should not line up across
+  // columns into rows (the wall reads as staggered strips, not a grid).
+  function pickPhases(rounds, cycle, w) {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const apart = (a, ya, b, yb) => { // clear space between two tiles on a loop of one round
+      const off = (((yb - ya) % cycle) + cycle) % cycle;
+      return Math.min(off - a.h, cycle - off - b.h);
+    };
+    const cost = (ph) => {
+      let c = 0;
+      const at = (i, t) => t.y - ph[i] * cycle;
+      for (let i = 0; i < rounds.length; i++) {
+        for (const d of [1, 2]) {
+          const j = i + d;
+          if (j >= rounds.length) continue;
+          for (const a of rounds[i].tiles) for (const b of rounds[j].tiles) {
+            if (d === 1) {
+              const edge = Math.abs((((at(i, a) - at(j, b)) % cycle) + cycle + cycle / 2) % cycle - cycle / 2);
+              if (edge < w * 0.12) c += (w * 0.12 - edge) / w; // edges in a row
+            }
+            if (a.g !== b.g) continue;
+            const s = apart(a, at(i, a), b, at(j, b));
+            if (d === 1 && s < w / 3) c += 100 + (w / 3 - s) / w * 10;
+            if (d === 2 && s < 0) c += 2 - s / w;
+          }
+        }
+      }
+      return c;
+    };
+    let best = null, bestCost = Infinity;
+    for (let k = 0; k < 1500 && bestCost > 0; k++) {
+      const ph = rounds.map(() => rnd());
+      const c = cost(ph);
+      if (c < bestCost) { best = ph; bestCost = c; }
+    }
+    return best;
+  }
+
+  // The clips play through hidden videos whose frames are drawn into canvases: in Chrome on a Mac, two
+  // or more videos playing on screen pin the whole page to 30 fps on a 120 Hz display, and canvases do
+  // not (city.js found this on the old rooftop billboards). A clip plays only while one of its copies
+  // is in view; the still under the canvas shows until the first frame, and when motion is reduced.
+  const clips = [...wall.querySelectorAll(".t.clip")].map((t, i) => { t.dataset.clip = i; return { video: t.querySelector("video"), tiles: new Set() }; });
+  const inView = new Set();
+  let heroInView = true;
+  function paint(clip) {
+    const v = clip.video;
+    if (v.readyState < 2 || !v.videoWidth) return;
+    for (const t of clip.tiles) {
+      if (!inView.has(t)) continue;
+      const c = t.querySelector("canvas");
+      const s = Math.max(c.width / v.videoWidth, c.height / v.videoHeight);
+      const sw = c.width / s, sh = c.height / s;
+      c.getContext("2d").drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, c.width, c.height);
     }
   }
-
-  // Where the kite's lower tip and the kettle's spout are, in page pixels. Offsets ignore the
-  // opening transforms, so these are the resting positions the kite flies into.
-  const tip = () => [flyer.offsetLeft + flyer.offsetWidth / 2, flyer.offsetTop + flyer.offsetHeight * 0.97];
-  const spout = () => [kettle.offsetLeft + kettle.offsetWidth * (190 / 220), kettle.offsetTop + kettle.offsetHeight * (74 / 170)];
-
-  function layoutString() {
-    const w = sky.clientWidth, h = sky.clientHeight;
-    string.parentNode.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const [kx, ky] = tip(), [sx, sy] = spout();
-    // the string sags between the spout and the kite, bellied away from the wind
-    // the handles never reach past the kite, or a kite close above the kettle makes the string hook
-    const rise = Math.max(0, sy - ky);
-    string.setAttribute("d", `M${sx} ${sy} C ${sx - w * 0.02} ${sy - Math.min(h * 0.3, rise * 0.45)}, ${kx + w * 0.07} ${ky + Math.min(h * 0.26, rise * 0.4)}, ${kx} ${ky}`);
-    string.style.setProperty("--len", string.getTotalLength().toFixed(0));
+  function sizeClips() {
+    for (const clip of clips) clip.tiles.clear();
+    for (const t of wall.querySelectorAll(".t.clip")) {
+      const c = t.querySelector("canvas");
+      clips[t.dataset.clip].tiles.add(t);
+      c.width = Math.round(t.offsetWidth * devicePixelRatio);
+      c.height = Math.round(t.offsetHeight * devicePixelRatio);
+      watch.observe(t);
+    }
+    clips.forEach(paint);
   }
+  function playClips() {
+    for (const clip of clips) {
+      const want = !reduce && heroInView && !document.hidden && [...clip.tiles].some((t) => inView.has(t));
+      if (want && clip.video.paused) { clip.video.preload = "auto"; clip.video.play().catch(() => {}); }
+      else if (!want && !clip.video.paused) clip.video.pause();
+    }
+  }
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) e.isIntersecting ? inView.add(e.target) : inView.delete(e.target);
+    playClips();
+  });
+  for (const clip of clips) {
+    const v = clip.video;
+    if ("requestVideoFrameCallback" in v) {
+      const frame = () => { paint(clip); v.requestVideoFrameCallback(frame); };
+      v.requestVideoFrameCallback(frame);
+    } else {
+      const frame = () => { if (!v.paused) paint(clip); requestAnimationFrame(frame); };
+      requestAnimationFrame(frame);
+    }
+  }
+  // the wall rests and the clips stop while the page is elsewhere
+  new IntersectionObserver(([e]) => {
+    heroInView = e.isIntersecting;
+    hero.classList.toggle("rest", !heroInView);
+    playClips();
+  }).observe(hero);
+  document.addEventListener("visibilitychange", playClips);
 
-  // The tail: from the kite's tip it swings across the sky above the name, drops down the left
-  // margin and runs beside the list of games, a bow beside each one.
+  // The tail: from the tip of the kite beside the name it slips into the left margin, above the line
+  // under the name, then runs down beside the list of games, a bow beside each one.
   let samples = [], length = 0;
   function layoutTail() {
     const w = document.documentElement.clientWidth;
@@ -69,9 +186,9 @@
     const gutter = parseFloat(getComputedStyle(document.querySelector(".index")).paddingLeft) || 24;
     const edge = w < 600 ? 9 : Math.max(14, gutter * 0.46);
     const [kx, ky] = tip();
-    const top = sky.querySelector(".wordmark").offsetTop + sky.querySelector(".sky-copy").offsetTop;
-    const arc = Math.min(ky + vh * 0.14, top - vh * 0.06); // the lowest the arc may sag before the name
-    const pts = [[kx, ky], [kx - w * 0.12, ky + (arc - ky) * 0.55], [w * 0.4, arc], [w * 0.13, arc + vh * 0.02], [edge, arc + vh * 0.12], [edge, top + vh * 0.2]];
+    const below = at(lede)[1] - 12; // it crosses to the margin before the line under the name begins
+    const cross = Math.min(ky + 12, below);
+    const pts = [[kx, ky], [(kx + edge) / 2 + 4, cross], [edge + 2, cross + 34], [edge, cross + vh * 0.16]];
     const rows = [...document.querySelectorAll(".games li")];
     // each bow sits level with the game's name
     const knots = rows.map((li) => { const r = li.querySelector(".g-name").getBoundingClientRect(); return [edge, r.top + scrollY + r.height * 0.55]; });
@@ -82,12 +199,12 @@
       side = -side;
     }
     // the end of the tail curls under the last game, in the margin, clear of the game's lines
-    const below = rows[rows.length - 1].getBoundingClientRect().bottom + scrollY;
-    pts.push([edge + 4, below - 10], [edge + Math.min(18, gutter * 0.4), below + 16]);
+    const end = rows[rows.length - 1].getBoundingClientRect().bottom + scrollY;
+    pts.push([edge + 4, end - 10], [edge + Math.min(18, gutter * 0.4), end + 16]);
     ribbon.setAttribute("d", smooth(pts));
     length = ribbon.getTotalLength();
     ribbon.style.strokeDasharray = `${length} ${length}`;
-    // y → drawn length, from evenly spaced samples (the tail only ever runs downward past the sky)
+    // y → drawn length, from evenly spaced samples (the tail only ever runs downward past the name)
     samples = [];
     const n = 700;
     let maxY = 0;
@@ -117,7 +234,11 @@
     g.dataset.y = y;
     const rot = i % 2 ? 14 : -10;
     const size = document.documentElement.clientWidth < 600 ? 0.62 : 1;
-    g.innerHTML = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${size})"><path d="M0 0 L-12 -6 L-11 6 Z" fill="${i % 2 ? "#5fa59a" : "#f0a92e"}"/><path d="M0 0 L12 -6 L11 6 Z" fill="${i % 2 ? "#f0a92e" : "#5fa59a"}"/><circle r="2" fill="#f4ebdd"/></g>`;
+    // each little sail is lit like the kite: a light upper facet, a deep lower one, a gilt edge and a gilt bead
+    const gold = ["#ffd98e", "#c4801f"], teal = ["#93d2c4", "#2c6f64"];
+    const [l, r] = i % 2 ? [teal, gold] : [gold, teal];
+    const sail = (d, [hi, lo]) => `<path d="M0 0 L${12 * d} -6 L${11.5 * d} 0 Z" fill="${hi}"/><path d="M0 0 L${11.5 * d} 0 L${11 * d} 6 Z" fill="${lo}"/><path d="M0 0 L${12 * d} -6 L${11 * d} 6 Z" fill="none" stroke="#e4c07a" stroke-width=".6" stroke-opacity=".8" stroke-linejoin="round"/>`;
+    g.innerHTML = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${size})">${sail(-1, l)}${sail(1, r)}<circle r="2.1" fill="#e4c07a"/><circle cx="-.6" cy="-.7" r=".8" fill="#fff7e0"/></g>`;
     return g;
   }
 
@@ -133,7 +254,7 @@
   function draw() {
     const reach = reduce ? Infinity : scrollY + vh * 0.9;
     // during the opening the tail waits until the kite has landed
-    const target = sky.classList.contains("landed") || reduce ? lengthAt(reach) : 0;
+    const target = hero.classList.contains("landed") || reduce ? lengthAt(reach) : 0;
     shown = target;
     ribbon.style.strokeDashoffset = `${length - shown}`;
     for (const b of bows.children) b.classList.toggle("on", +b.dataset.y < reach);
@@ -189,8 +310,7 @@
 
   function layout() {
     vh = innerHeight;
-    stars();
-    layoutString();
+    layoutWall();
     layoutTail();
     frame();
   }
@@ -202,34 +322,6 @@
       c.style.setProperty("--mx", ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
     });
   }
-  // the kite answers the pointer like a gust
-  sky.addEventListener("pointermove", (e) => {
-    if (reduce || e.pointerType !== "mouse") return;
-    sky.style.setProperty("--wx", ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
-  });
-
-  // a star falls every few seconds while the sky is in view
-  const meteors = sky.querySelector(".meteors");
-  let skyInView = true;
-  new IntersectionObserver(([e]) => (skyInView = e.isIntersecting)).observe(sky);
-  function meteor() {
-    if (skyInView && !document.hidden) {
-      const m = document.createElement("i");
-      const w = meteors.clientWidth, h = meteors.clientHeight;
-      const right = Math.random() < 0.5; // falls toward the lower right or the lower left
-      m.className = "meteor";
-      m.style.setProperty("--x", `${(0.12 + Math.random() * 0.66) * w}px`);
-      m.style.setProperty("--y", `${(0.04 + Math.random() * 0.4) * h}px`);
-      m.style.setProperty("--a", `${right ? 18 + Math.random() * 14 : 148 + Math.random() * 14}deg`);
-      m.style.setProperty("--len", `${110 + Math.random() * 90}px`);
-      m.style.setProperty("--d", `${Math.min(w * 0.3, 260 + Math.random() * 160)}px`);
-      m.style.setProperty("--t", `${0.95 + Math.random() * 0.45}s`);
-      m.addEventListener("animationend", () => m.remove());
-      meteors.append(m);
-    }
-    setTimeout(meteor, 5000 + Math.random() * 7000);
-  }
-
   // the index shows a frame of each game beside the pointer
   const peek = document.querySelector(".peek");
   if (hover && peek) {
@@ -278,9 +370,8 @@
 
   const start = () => {
     layout();
-    requestAnimationFrame(() => sky.classList.add("ready"));
-    if (!reduce) setTimeout(meteor, 3600);
-    setTimeout(() => { sky.classList.add("landed"); ribbon.style.transition = "stroke-dashoffset 1.2s cubic-bezier(.45,0,.2,1)"; draw(); setTimeout(() => (ribbon.style.transition = ""), 1300); }, reduce ? 0 : 2300);
+    requestAnimationFrame(() => hero.classList.add("ready"));
+    setTimeout(() => { hero.classList.add("landed"); ribbon.style.transition = "stroke-dashoffset 1.2s cubic-bezier(.45,0,.2,1)"; draw(); setTimeout(() => (ribbon.style.transition = ""), 1300); }, reduce ? 0 : 1900);
   };
   (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]) : Promise.resolve()).then(start);
 })();

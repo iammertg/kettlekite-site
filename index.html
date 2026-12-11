@@ -32,53 +32,80 @@
 </header>
 
 <main>
-  <!-- The sky: a kite on a long string from a kettle on a rooftop, over a city where the games play. Its tail streams down the whole page. -->
-  <section class="sky" id="top">
-    <div class="sky-glow" aria-hidden="true"></div>
-    <svg class="stars" aria-hidden="true"></svg>
-    <div class="meteors" aria-hidden="true"></div>
-    <svg class="string" aria-hidden="true"><path/></svg>
-    <div class="flyer" aria-hidden="true">
-      <svg class="kite-big" viewBox="0 0 120 150">
-        <defs>
-          <linearGradient id="sheen-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc864"/><stop offset="1" stop-color="#e2911c"/></linearGradient>
-          <linearGradient id="sheen-r" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc2b5"/><stop offset="1" stop-color="#3f8b80"/></linearGradient>
-        </defs>
-        <path d="M60 4 L104 52 L60 146 Z" fill="url(#sheen-r)"/>
-        <path d="M60 4 L16 52 L60 146 Z" fill="url(#sheen-l)"/>
-        <path d="M60 4 V146 M16 52 H104" stroke="#2e2621" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
-        <path d="M60 4 L104 52 L60 146 L16 52 Z" fill="none" stroke="#fff3dc" stroke-opacity=".35" stroke-width="1.2"/>
-      </svg>
+  <!-- The wall: the games themselves, in columns that drift past slowly at their own pace. Every column holds
+       each game once, in its own order, so no game crowds the others; one tile in each is a short clip, the rest
+       are stills. home.js repeats each column so it never runs out, and paints the clips. -->
+  <section class="hero" id="top">
+    <div class="wall" aria-hidden="true">
+      <div class="col"><div class="strip">
+        <a class="t tall clip" href="#sundae-jam" tabindex="-1"><img src="/assets/media/sundae-jam/wall-0.webp" width="480" height="1044" alt="" decoding="async"><canvas></canvas><video src="/assets/media/sundae-jam/wall.mp4" muted loop playsinline preload="none"></video></a>
+        <a class="t land" href="#streetball" tabindex="-1"><img src="/assets/media/streetball/wall-1.webp" width="640" height="480" alt="" decoding="async"></a>
+        <a class="t sq" href="#vanity-jam" tabindex="-1"><img src="/assets/media/vanity-jam/wall-4.webp" width="480" height="480" alt="" decoding="async"></a>
+        <a class="t port" href="#crab-siege" tabindex="-1"><img src="/assets/media/crab-siege/wall-1.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+        <a class="t port" href="#tray-tango" tabindex="-1"><img src="/assets/media/tray-tango/wall-2.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+        <a class="t sq" href="#lavaspin" tabindex="-1"><img src="/assets/media/lavaspin/wall-3.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></a>
+      </div></div>
+      <div class="col"><div class="strip">
+        <a class="t port" href="#crab-siege" tabindex="-1"><img src="/assets/media/crab-siege/wall-2.webp" width="480" height="640" alt="" decoding="async"></a>
+        <a class="t port" href="#tray-tango" tabindex="-1"><img src="/assets/media/tray-tango/wall-1.webp" width="480" height="640" alt="" decoding="async"></a>
+        <a class="t land" href="#lavaspin" tabindex="-1"><img src="/assets/media/lavaspin/wall-1.webp" width="640" height="480" alt="" decoding="async"></a>
+        <a class="t port" href="#sundae-jam" tabindex="-1"><img src="/assets/media/sundae-jam/wall-1.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+        <a class="t land clip" href="#streetball" tabindex="-1"><img src="/assets/media/streetball/wall-0.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><canvas></canvas><video src="/assets/media/streetball/wall.mp4" muted loop playsinline preload="none"></video></a>
+        <a class="t tall" href="#vanity-jam" tabindex="-1"><img src="/assets/media/vanity-jam/wall-3.webp" width="480" height="1044" alt="" loading="lazy" decoding="async"></a>
+      </div></div>
+      <div class="col"><div class="strip">
+        <a class="t sq" href="#streetball" tabindex="-1"><img src="/assets/media/streetball/wall-3.webp" width="480" height="480" alt="" decoding="async"></a>
+        <a class="t tall clip" href="#vanity-jam" tabindex="-1"><img src="/assets/media/vanity-jam/wall-0.webp" width="480" height="1044" alt="" decoding="async"><canvas></canvas><video src="/assets/media/vanity-jam/wall.mp4" muted loop playsinline preload="none"></video></a>
+        <a class="t sq" href="#crab-siege" tabindex="-1"><img src="/assets/media/crab-siege/wall-4.webp" width="480" height="480" alt="" decoding="async"></a>
+        <a class="t port" href="#tray-tango" tabindex="-1"><img src="/assets/media/tray-tango/wall-4.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+        <a class="t land" href="#lavaspin" tabindex="-1"><img src="/assets/media/lavaspin/wall-2.webp" width="640" height="480" alt="" loading="lazy" decoding="async"></a>
+        <a class="t port" href="#sundae-jam" tabindex="-1"><img src="/assets/media/sundae-jam/wall-2.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+      </div></div>
+      <div class="col"><div class="strip">
+        <a class="t tall clip" href="#tray-tango" tabindex="-1"><img src="/assets/media/tray-tango/wall-0.webp" width="480" height="1044" alt="" decoding="async"><canvas></canvas><video src="/assets/media/tray-tango/wall.mp4" muted loop playsinline preload="none"></video></a>
+        <a class="t sq" href="#lavaspin" tabindex="-1"><img src="/assets/media/lavaspin/wall-4.webp" width="480" height="480" alt="" decoding="async"></a>
+        <a class="t sq" href="#sundae-jam" tabindex="-1"><img src="/assets/media/sundae-jam/wall-4.webp" width="480" height="480" alt="" decoding="async"></a>
+        <a class="t land" href="#streetball" tabindex="-1"><img src="/assets/media/streetball/wall-2.webp" width="640" height="480" alt="" loading="lazy" decoding="async"></a>
+        <a class="t port" href="#vanity-jam" tabindex="-1"><img src="/assets/media/vanity-jam/wall-1.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+        <a class="t port" href="#crab-siege" tabindex="-1"><img src="/assets/media/crab-siege/wall-3.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></a>
+      </div></div>
+      <div class="col"><div class="strip">
+        <a class="t port" href="#vanity-jam" tabindex="-1"><img src="/assets/media/vanity-jam/wall-2.webp" width="480" height="640" alt="" decoding="async"></a>
+        <a class="t tall clip" href="#crab-siege" tabindex="-1"><img src="/assets/media/crab-siege/wall-0.webp" width="480" height="1044" alt="" decoding="async"><canvas></canvas><video src="/assets/media/crab-siege/wall.mp4" muted loop playsinline preload="none"></video></a>
+        <a class="t port" href="#tray-tango" tabindex="-1"><img src="/assets/media/tray-tango/wall-3.webp" width="480" height="640" alt="" decoding="async"></a>
+        <a class="t land clip" href="#lavaspin" tabindex="-1"><img src="/assets/media/lavaspin/wall-0.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><canvas></canvas><video src="/assets/media/lavaspin/wall.mp4" muted loop playsinline preload="none"></video></a>
+        <a class="t sq" href="#sundae-jam" tabindex="-1"><img src="/assets/media/sundae-jam/wall-3.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></a>
+        <a class="t sq" href="#streetball" tabindex="-1"><img src="/assets/media/streetball/wall-4.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></a>
+      </div></div>
     </div>
-    <div class="kettle" aria-hidden="true">
-      <svg viewBox="0 0 220 170">
-        <g class="steam" fill="none" stroke="#f4ebdd" stroke-linecap="round">
-          <path d="M176 70 C166 50 190 40 180 18" stroke-width="3" stroke-dasharray="1 9"/>
-          <path d="M184 76 C198 58 176 44 192 26" stroke-width="2.4" stroke-dasharray="1 10"/>
-        </g>
-        <path d="M70 70 C70 30 132 30 132 70" fill="none" stroke="#f4ebdd" stroke-opacity=".85" stroke-width="7" stroke-linecap="round"/>
-        <path d="M150 112 C166 104 176 90 183 74 L192 79 C184 100 172 118 154 128 Z" fill="#4f9184"/>
-        <path d="M44 150 C38 102 58 70 101 70 C144 70 162 102 156 150 Z" fill="#6fb6aa"/>
-        <path d="M58 126 C62 102 76 90 94 86" fill="none" stroke="#f4ebdd" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
-        <ellipse cx="101" cy="71" rx="37" ry="7.5" fill="#4f9184"/>
-        <circle cx="101" cy="60" r="7" fill="#f0a92e"/>
-        <rect x="20" y="150" width="180" height="10" rx="5" fill="#f4ebdd" fill-opacity=".12"/>
-      </svg>
-    </div>
-    <!-- A night city under the sky; the games play on billboards on its rooftops, each named on its building. Laid out by city.js. -->
-    <div class="city" aria-hidden="true">
-      <svg class="back"></svg>
-      <a class="board" data-game="streetball" href="#streetball" tabindex="-1" style="background-image:url(/assets/media/streetball/peek.jpg)"><canvas></canvas><video src="/assets/media/streetball/board.mp4" muted loop playsinline preload="auto"></video><span class="sign">Streetball</span></a>
-      <a class="board" data-game="vanity" href="#vanity-jam" tabindex="-1" style="background-image:url(/assets/media/vanity-jam/shot.jpg)"><canvas></canvas><video src="/assets/media/vanity-jam/board.mp4" muted loop playsinline preload="auto"></video><span class="sign">Vanity Jam</span></a>
-      <a class="board" data-game="lavaspin" href="#lavaspin" tabindex="-1" style="background-image:url(/assets/media/lavaspin/peek.jpg)"><canvas></canvas><video src="/assets/media/lavaspin/board.mp4" muted loop playsinline preload="auto"></video><span class="sign">LavaSpin</span></a>
-      <a class="board" data-game="sundae" href="#sundae-jam" tabindex="-1" style="background-image:url(/assets/media/sundae-jam/shot.jpg)"><canvas></canvas><video src="/assets/media/sundae-jam/board.mp4" muted loop playsinline preload="auto"></video><span class="sign">Sundae Jam</span></a>
-      <a class="board" data-game="crab" href="#crab-siege" tabindex="-1" style="background-image:url(/assets/media/crab-siege/shot.jpg)"><canvas></canvas><video src="/assets/media/crab-siege/board.mp4" muted loop playsinline preload="auto"></video><span class="sign">Crab Siege</span></a>
-      <a class="board" data-game="tray" href="#tray-tango" tabindex="-1" style="background-image:url(/assets/media/tray-tango/shot.jpg)"><canvas></canvas><video src="/assets/media/tray-tango/board.mp4" muted loop playsinline preload="auto"></video><span class="sign">Tray Tango</span></a>
-      <svg class="front"></svg>
-    </div>
-    <div class="sky-copy wrap">
-      <h1 class="wordmark" aria-label="Kettlekite"><span aria-hidden="true">K</span><span aria-hidden="true">e</span><span aria-hidden="true">t</span><span aria-hidden="true">t</span><span aria-hidden="true">l</span><span aria-hidden="true">e</span><span aria-hidden="true">k</span><span aria-hidden="true">i</span><span aria-hidden="true">t</span><span aria-hidden="true">e</span></h1>
-      <p class="lede">An independent game studio.</p>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="hero-copy wrap">
+      <div class="lockup">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 120 150">
+          <defs>
+            <linearGradient id="k-tl" x1="22" y1="12" x2="60" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe7b0"/><stop offset="1" stop-color="#f0ae3c"/></linearGradient>
+            <linearGradient id="k-bl" x1="16" y1="52" x2="60" y2="146" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e39a2b"/><stop offset="1" stop-color="#9d5a12"/></linearGradient>
+            <linearGradient id="k-tr" x1="60" y1="4" x2="104" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b8e4d8"/><stop offset="1" stop-color="#5ea99a"/></linearGradient>
+            <linearGradient id="k-br" x1="104" y1="52" x2="60" y2="146" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3d887c"/><stop offset="1" stop-color="#1c4c44"/></linearGradient>
+            <linearGradient id="k-gilt" x1="16" y1="4" x2="104" y2="146" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3d2"/><stop offset=".45" stop-color="#e4c07a"/><stop offset="1" stop-color="#a98140"/></linearGradient>
+            <radialGradient id="k-bead" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff7e0"/><stop offset=".55" stop-color="#e4c07a"/><stop offset="1" stop-color="#8f6a2f"/></radialGradient>
+          </defs>
+          <!-- four facets of one sail, lit from the upper left -->
+          <path d="M60 4 L16 52 L60 52 Z" fill="url(#k-tl)"/>
+          <path d="M16 52 L60 146 L60 52 Z" fill="url(#k-bl)"/>
+          <path d="M60 4 L104 52 L60 52 Z" fill="url(#k-tr)"/>
+          <path d="M104 52 L60 146 L60 52 Z" fill="url(#k-br)"/>
+          <path d="M60 4 L16 52 L27 52 Z" fill="#fff8e6" opacity=".22"/>
+          <!-- the frame: gilt spars, a gilt rim, a bead where the spars cross and one at the tip -->
+          <path d="M60 5 V145 M17 52 H103" stroke="url(#k-gilt)" stroke-width=".9" opacity=".7"/>
+          <path d="M60 4 L104 52 L60 146 L16 52 Z" fill="none" stroke="url(#k-gilt)" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="60" cy="52" r="2.7" fill="url(#k-bead)"/>
+          <circle cx="60" cy="145.5" r="2.5" fill="url(#k-bead)"/>
+        </svg></span>
+        <h1 class="wordmark" aria-label="Kettlekite"><span aria-hidden="true">K</span><span aria-hidden="true">e</span><span aria-hidden="true">t</span><span aria-hidden="true">t</span><span aria-hidden="true">l</span><span aria-hidden="true">e</span><span aria-hidden="true">k</span><span aria-hidden="true">i</span><span aria-hidden="true">t</span><span aria-hidden="true">e</span></h1>
+      </div>
+      <p class="lede">Hybrid casual games from an independent studio.</p>
+      <div class="actions"><a class="btn solid" href="#games">See the games</a></div>
     </div>
   </section>
 
@@ -272,7 +299,6 @@
 
 <!-- The kite's tail: a ribbon from the kite down into the list of games, a bow beside each one. Drawn by home.js. -->
 <svg class="tail" aria-hidden="true"><path class="ribbon"/><g class="bows"></g></svg>
-<script src="/assets/city.js" defer></script>
 <script src="/assets/home.js" defer></script>
 </body>
 </html>
