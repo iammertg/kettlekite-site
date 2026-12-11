@@ -14,6 +14,8 @@ Each game has its own site and repo on its own subdomain:
 
 `assets/kk.css` (layout, type, components) and `assets/fonts/` (Fraunces + Nunito Sans, SIL OFL 1.1, self-hosted) are the shared base. After changing them run `scripts/sync-shared.sh`, which copies them into every `../kettlekite-*` site, then commit and push each site.
 
+After changing anything in `assets/` here, run `scripts/stamp.sh`: it puts each CSS and JS file's content hash in the pages' links (`?v=…`), so a phone that cached the last deploy never runs a new script against an old stylesheet.
+
 ## Add a game
 1. Copy `kettlekite-vanityjam` to `kettlekite-<slug>`, set `CNAME` to `<slug>.kettlekite.com`, change `assets/theme.css` (colour tokens only), the icon, the screenshot and every page's text. Write `privacy.html` from the game's real data practices.
 2. `gh repo create iammertg/kettlekite-<slug> --public --source . --push`, then enable Pages on `main` with the custom domain.
