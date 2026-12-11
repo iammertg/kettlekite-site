@@ -4,7 +4,9 @@
 /* The games themselves, on a plane tilted back from the name. The columns drift up together, slowly,
    like strips of film, each staggered from the next; home.js sets how far one round runs (--cycle), how
    long it takes (--dur), and where each column starts (--delay). */
-.hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; background: var(--bg); --gap: 18px; }
+/* screens are the visible height (dvh): with svh, once a phone browser hides its toolbar each screen
+   came up short and the next one peeked in under it */
+.hero { position: relative; height: 100svh; height: 100dvh; min-height: 620px; overflow: hidden; isolation: isolate; background: var(--bg); --gap: 18px; }
 .wall {
   position: absolute; z-index: 0; left: 41%; top: -40%; width: 78%; height: 190%;
   display: flex; gap: var(--gap); transform: rotate(-12deg); transform-origin: 30% 40%;
@@ -42,8 +44,9 @@
   .t:hover { filter: brightness(1.1); }
 }
 .t:active { filter: brightness(0.94); }
-/* night falls over the wall from the left, where the name stands, and under the bar */
-.shade {
+/* night falls over the wall from the left, where the name stands, and under the bar (scoped to the hero:
+   the film chapters have a .shade of their own, under their copy) */
+.hero .shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
     linear-gradient(90deg, var(--bg) 0%, var(--bg) 30%, rgba(13, 15, 34, 0.82) 44%, rgba(13, 15, 34, 0.15) 70%, rgba(13, 15, 34, 0.05) 100%),
@@ -103,7 +106,7 @@
 
 /* ——— Chapters: one screen each. Its scene assembles as it rises into view (--p, 0 → 1) and
    is whole by the time it fills the screen; it drifts apart as it leaves (--leave, 0 → 1). ——— */
-.chapter { position: relative; height: 100svh; }
+.chapter { position: relative; height: 100svh; height: 100dvh; }
 .chapter .stage { position: relative; height: 100%; overflow: hidden; }
 
 /* The page settles on a whole chapter: a flick moves one chapter, and no resting place leaves two
@@ -235,7 +238,7 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   .wall { left: -16%; top: -14%; width: 128%; height: 96%; }
   .col:nth-child(4), .col:nth-child(5) { display: none; }
   .t { border-radius: 12px; }
-  .shade {
+  .hero .shade {
     background:
       linear-gradient(0deg, var(--bg) 0%, var(--bg) 30%, rgba(13, 15, 34, 0.75) 44%, rgba(13, 15, 34, 0.1) 64%),
       linear-gradient(180deg, rgba(13, 15, 34, 0.9) 0%, rgba(13, 15, 34, 0.55) 9%, transparent 20%);
