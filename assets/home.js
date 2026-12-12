@@ -288,10 +288,15 @@
     video: { contentType: 'video/mp4; codecs="av01.0.12M.10"', width: 2560, height: 1440, bitrate: 6e6, framerate: 30 },
   }).then((r) => (av1 = r.supported && r.powerEfficient)).catch(() => {});
 
+  // A portrait screen shows only the middle of a wide film, at the film's full height: it gets that middle
+  // as its own cut, 1440 pixels tall, where the 720p film for small screens was blown up four times on a phone
+  const portrait = () => innerWidth < innerHeight * 0.8;
+  if (portrait()) for (const v of document.querySelectorAll("video[data-poster-tall]")) v.poster = v.dataset.posterTall;
   function video(v, near, visible) {
     if (near && !v.src) {
+      const tall = v.dataset.srcTall && portrait();
       const small = v.dataset.srcSmall && innerWidth < 900;
-      v.src = small ? v.dataset.srcSmall : (av1 && v.dataset.srcAv1) || v.dataset.src;
+      v.src = tall ? v.dataset.srcTall : small ? v.dataset.srcSmall : (av1 && v.dataset.srcAv1) || v.dataset.src;
       v.addEventListener("error", () => { if (!v.src.endsWith(v.dataset.src)) v.src = v.dataset.src; }, { once: true });
     }
     if (!v.src) return;
