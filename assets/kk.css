@@ -96,14 +96,17 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .foot a { text-decoration: none; }
 .foot a:hover { color: var(--ivory); }
 
-/* Phone frame for real screen recordings */
+/* Phone frame for real screen recordings. The screen box has the films' own shape (496 x 1078, an iPhone's
+   screen), so a film fills it edge to edge with nothing cropped, and every size comes from the frame's width
+   (--pw): the bezel, the screen's corner radius and the island keep an iPhone 17 Pro's proportions. */
 .phone {
-  position: relative; width: min(300px, 64vw); aspect-ratio: 496 / 1080;
-  padding: 10px; border-radius: 48px; background: #0b0a10;
+  --pw: min(300px, 64vw);
+  position: relative; width: var(--pw); padding: calc(var(--pw) * 0.034);
+  border-radius: calc(var(--pw) * 0.162); background: #0b0a10;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.14), 0 50px 100px -30px rgba(0, 0, 0, 0.7), 0 20px 40px -20px rgba(0, 0, 0, 0.5);
 }
-.phone::before { content: ""; position: absolute; z-index: 2; top: 20px; left: 50%; width: 28%; height: 22px; border-radius: 99px; background: #0b0a10; transform: translateX(-50%); }
-.phone video, .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 38px; background: #222; }
+.phone::before { content: ""; position: absolute; z-index: 2; top: calc(var(--pw) * 0.06); left: 50%; width: 29%; height: calc(var(--pw) * 0.086); border-radius: 99px; background: #0b0a10; transform: translateX(-50%); }
+.phone video, .phone img { display: block; width: 100%; height: auto; aspect-ratio: 496 / 1078; object-fit: cover; border-radius: calc(var(--pw) * 0.128); background: #222; }
 
 /* Reveal on scroll: home.js / game.js add .in when an element enters the view */
 .rise { opacity: 0; transform: translateY(2.2rem); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }

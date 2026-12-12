@@ -182,7 +182,7 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
 }
 .device { position: absolute; top: 50%; left: 69%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * 5deg)); }
 .sundae .device, .tray .device { left: 25%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * -5deg)); }
-.device .phone { width: clamp(220px, 19vw, 320px); }
+.device .phone { --pw: clamp(220px, 19vw, 320px); }
 .showcase .copy { position: absolute; inset: 0; padding-bottom: var(--apron); display: flex; align-items: center; pointer-events: none; }
 .showcase .side { max-width: 29rem; pointer-events: auto; transform: translateY(calc((1 - var(--p, 0)) * 6vh)); }
 .sundae .side, .tray .side { margin-left: auto; }
@@ -256,11 +256,10 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
     padding-top: 4.1rem; padding-bottom: calc(var(--under) + var(--apron) + var(--dock));
   }
   .view { position: relative; inset: auto; container-type: size; }
-  .device { left: 50%; --pw: min(44cqw, calc(96cqh / 2.177)); }
+  .device { left: 50%; }
   .sundae .device, .tray .device { left: 50%; }
-  .device .phone { width: var(--pw); padding: calc(var(--pw) * 0.042); border-radius: calc(var(--pw) * 0.21); }
-  .device .phone video { border-radius: calc(var(--pw) * 0.17); }
-  .device .phone::before { top: calc(var(--pw) * 0.085); height: calc(var(--pw) * 0.085); }
+  /* the handset is as tall as the room allows: its height is 2.094 times its width (kk.css) */
+  .device .phone { --pw: min(44cqw, calc(96cqh / 2.094)); }
   /* a piece is placed by its centre, so a narrower screen draws it in from the edge as it shrinks */
   .float { --u: min(1cqh, 0.88cqw); left: var(--sx); top: var(--sy); width: calc(var(--sw) * var(--u)); margin-left: calc(var(--sw) * var(--u) * -0.5); }
   /* the words keep a soft veil of their game's colour under them, for the pieces passing behind as the

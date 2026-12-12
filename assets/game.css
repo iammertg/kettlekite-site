@@ -19,7 +19,7 @@
 }
 @keyframes bob { from { translate: 0 -0.6rem; } to { translate: 0 0.6rem; } }
 .g-device { position: absolute; z-index: 2; left: 50%; top: clamp(13rem, 37vh, 22rem); transform: translate(-50%, calc(var(--hp, 0) * -8vh)); }
-.g-device .phone { width: clamp(230px, 20vw, 320px); }
+.g-device .phone { --pw: clamp(230px, 20vw, 320px); }
 .g-copy {
   position: relative; z-index: 4; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 24rem) 1fr minmax(0, 20rem);
   align-items: end; gap: 2rem; padding-bottom: clamp(2.5rem, 7vh, 4.5rem);
@@ -92,7 +92,7 @@
   .orders img { flex: none; height: clamp(70px, 9vw, 150px); max-height: none; }
   .g-name { top: 5.2rem; font-size: 19vw; }
   .g-device { top: 9.6rem; }
-  .g-device .phone { width: min(52vw, 230px); }
+  .g-device .phone { --pw: min(52vw, 230px); }
   .g-copy { grid-template-columns: 1fr; align-content: end; min-height: 0; padding-top: calc(9.6rem + min(52vw, 230px) * 2.18 + 1.5rem); }
   .g-cta { grid-column: 1; justify-self: start; text-align: left; }
   .g-cta .actions { justify-content: flex-start; }
