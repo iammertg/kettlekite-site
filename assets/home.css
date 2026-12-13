@@ -180,6 +180,11 @@ html:has(body.home) { scroll-snap-type: y mandatory; }
   filter: drop-shadow(0 26px 34px rgba(8, 4, 10, 0.4));
   will-change: transform;
 }
+/* between the phone layout and a wide screen the words fill about half the stage, so a piece that would
+   sit on them there takes its --tx / --ty place (set only on the pieces that need one) */
+@media (min-width: 861px) and (max-width: 1279px) {
+  .float { left: var(--tx, var(--x)); top: var(--ty, var(--y)); width: var(--tw, var(--w)); }
+}
 .device { position: absolute; top: 50%; left: 69%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * 5deg)); }
 .sundae .device, .tray .device { left: 25%; transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 16vh)) rotate(calc((1 - var(--p, 0)) * -5deg)); }
 .device .phone { --pw: clamp(220px, 19vw, 320px); }
